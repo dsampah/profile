@@ -71,7 +71,7 @@ HEAD = """<!DOCTYPE html>
 <!-- WP: header template part -->
 <header><div class="wrap">
   <a class="logo" href="index.html"><img src="assets/eusset-logo.png" alt="EUSSET – European Society for Socially Embedded Technologies"></a>
-  <nav class="main" aria-label="Main">{nav}</nav>
+  {hev}<nav class="main" aria-label="Main">{nav}</nav>
   <details class="mnav"><summary>Menu</summary><div>{mnav}</div></details>
 </div></header>
 <main id="main">
@@ -114,6 +114,11 @@ def external(s):
 
 def build(path):
     m, body = meta(path.read_text(encoding="utf-8"))
+    # optional header events strip: <!--hev-->…<!--/hev--> in the page body goes into the header
+    hev = ""
+    hm = re.search(r"<!--hev-->\n?(.*?)<!--/hev-->\n?", body, re.S)
+    if hm:
+        hev, body = hm.group(1), body[:hm.start()] + body[hm.end():]
     name = path.name
     section = m.get("section", "")
     title = m.get("title", "EUSSET")
@@ -125,7 +130,7 @@ def build(path):
     )
     mnav = "".join(f'<a href="{h}">{l}</a>' for l, h, _ in MAIN) + f'<a href="membership.html">Join EUSSET</a>'
     out = HEAD.format(title=html.escape(html.unescape(full_title)), desc=html.escape(html.unescape(re.sub("<[^>]+>", "", m.get("lead", title))), quote=True),
-                      nav=nav, mnav=mnav, hub=HUB, account=ACCOUNT)
+                      nav=nav, mnav=mnav, hub=HUB, account=ACCOUNT, hev=hev)
 
     if m.get("layout") == "home":
         out += body

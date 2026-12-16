@@ -16,13 +16,21 @@
 <!-- WP: header template part -->
 <header><div class="wrap">
   <a class="logo" href="index.html"><img src="assets/eusset-logo.png" alt="EUSSET – European Society for Socially Embedded Technologies"></a>
-  <nav class="main" aria-label="Main"><a href="digital-library.html">Digital Library</a><a href="conferences.html">Conferences</a><a href="summer-school.html">Summer School</a><a href="community.html">Community</a><a href="awards.html">Awards</a><a href="news.html">News</a></nav>
+  <!-- WP pattern: header banner slider (home only). Each slide is one linked image, 880 × 104 px (shown at 440 × 52). To change a banner, replace the image file and its link; add or remove <a> items for more or fewer slides. -->
+<div class="hev" role="region" aria-roledescription="carousel" aria-label="Featured">
+  <div class="hev-track">
+    <a class="hev-item" href="news-ecscw-2027.html" aria-roledescription="slide" aria-label="1 of 2"><img src="assets/img/banner-ecscw-2027.png" width="440" height="52" alt="ECSCW 2027, Limassol, Cyprus, 5–9 July 2027. Papers due 24 February. Read the call"></a>
+    <a class="hev-item" href="https://2027.comtech.community/" aria-roledescription="slide" aria-label="2 of 2" target="_blank" rel="noopener"><img src="assets/img/banner-ct-2027.png" width="440" height="52" alt="C&amp;T 2027, Communities &amp; Technologies, Delft, the Netherlands. Visit the website"></a>
+  </div>
+  <div class="hev-dots"></div>
+</div>
+<nav class="main" aria-label="Main"><a href="digital-library.html">Digital Library</a><a href="conferences.html">Conferences</a><a href="summer-school.html">Summer School</a><a href="community.html">Community</a><a href="awards.html">Awards</a><a href="news.html">News</a></nav>
   <details class="mnav"><summary>Menu</summary><div><a href="digital-library.html">Digital Library</a><a href="conferences.html">Conferences</a><a href="summer-school.html">Summer School</a><a href="community.html">Community</a><a href="awards.html">Awards</a><a href="news.html">News</a><a href="membership.html">Join EUSSET</a></div></details>
 </div></header>
 <main id="main">
 
-<!-- WP pattern: hero. Right column is a Query Loop: latest 4 posts in categories News + Awards -->
-<section class="band hero"><div class="wrap">
+<!-- WP pattern: hero. Background: animated network of ECSCW host cities (assets/hero-net.js). Right column is a Query Loop: latest 4 posts in categories News + Awards -->
+<section class="band hero"><canvas class="net" aria-hidden="true"></canvas><div class="wrap">
   <div>
     <h1>Where European CSCW research comes together</h1>
     <p>EUSSET is the European society for socially embedded technologies. We run ECSCW, keep an open-access library of research going back to 1989, train new researchers at our summer school, and keep the conversation going all year in the Hub.</p>
@@ -40,61 +48,19 @@
   </div>
 </div></section>
 
-<!-- WP pattern: upcoming events slider (from the live site's header carousel). Slides = Event posts marked "featured", soonest first -->
-<section class="slider band" aria-roledescription="carousel" aria-label="Events"><div class="wrap">
-  <div class="slider-hd">
-    <h2>Events</h2>
-    <div class="slider-ctl">
-      <button type="button" id="sl-prev" aria-label="Previous slide">←</button>
-      <div class="dots" id="sl-dots"></div>
-      <button type="button" id="sl-next" aria-label="Next slide">→</button>
-    </div>
-  </div>
-  <div class="track" id="sl-track" tabindex="0">
-    <article class="slide" aria-roledescription="slide" aria-label="1 of 2">
-      <div class="lg"><img src="assets/img/ecscw2027-logo.png" alt="ECSCW 2027 logo"></div>
-      <div>
-        <small>Organised by EUSSET · 25th edition</small>
-        <h3>ECSCW 2027, Limassol, Cyprus</h3>
-        <p>The EUSSET Conference on Computer-Supported Cooperative Work, with workshops, masterclasses and the Doctoral Colloquium on 5–6 July.</p>
-        <div class="when"><span>5–9 July 2027</span><span>Papers due 24 February</span></div>
-      </div>
-      <div class="acts"><a class="btn dark" href="https://ecscw.eusset.eu/2027/" target="_blank" rel="noopener">Conference website</a><a class="btn" style="background:#fff" href="news-ecscw-2027.html">Read the call</a></div>
-    </article>
-    <article class="slide" aria-roledescription="slide" aria-label="2 of 2">
-      <div class="lg"><img src="assets/img/ct-logo.png" alt="C&amp;T 2027 logo"></div>
-      <div>
-        <small>Affiliated conference · biennial</small>
-        <h3>C&amp;T 2027, Delft, the Netherlands</h3>
-        <p>Communities and Technologies, the international forum on communities and information and communication technologies.</p>
-        <div class="when"><span>2027</span><span>Dates on the conference website</span></div>
-      </div>
-      <div class="acts"><a class="btn dark" href="https://2027.comtech.community/" target="_blank" rel="noopener">Conference website</a><a class="btn" style="background:#fff" href="ct.html">About C&amp;T</a></div>
-    </article>
-  </div>
-</div></section>
+<script src="assets/hero-net.js" defer></script>
 
 <script>
-{const track=document.getElementById('sl-track'),slides=[...track.children],dots=document.getElementById('sl-dots'),box=track.closest('.slider');
-let i=0,timer=null,held=false,resumeT=null;const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-slides.forEach((_,n)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Go to slide '+(n+1));b.onclick=()=>{go(n);restart()};dots.append(b)});
-function mark(){[...dots.children].forEach((b,n)=>b.setAttribute('aria-current',n===i))}
-function go(n){i=(n+slides.length)%slides.length;track.scrollTo({left:slides[i].offsetLeft-track.offsetLeft});mark()}
-function start(){if(!still&&slides.length>1&&!timer&&!held)timer=setInterval(()=>go(i+1),7000)}
+{const box=document.querySelector('.hev');if(box){const items=[...box.querySelectorAll('.hev-item')],dots=box.querySelector('.hev-dots');
+let i=0,timer=null;const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+items.forEach((_,n)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Show event '+(n+1));b.onclick=()=>{go(n);restart()};dots.append(b)});
+function go(n){i=(n+items.length)%items.length;items.forEach((el,k)=>{el.classList.toggle('on',k===i);el.inert=k!==i});[...dots.children].forEach((b,k)=>b.setAttribute('aria-current',k===i))}
+function start(){if(!still&&items.length>1&&!timer)timer=setInterval(()=>go(i+1),6000)}
 function stop(){clearInterval(timer);timer=null}
 function restart(){stop();start()}
-function pause(){held=true;clearTimeout(resumeT);stop()}
-function resume(ms){clearTimeout(resumeT);resumeT=setTimeout(()=>{held=false;start()},ms)}
-document.getElementById('sl-prev').onclick=()=>{go(i-1);restart()};
-document.getElementById('sl-next').onclick=()=>{go(i+1);restart()};
-track.addEventListener('scroll',()=>{const n=Math.round(track.scrollLeft/track.clientWidth);if(n!==i){i=n;mark()}},{passive:true});
-box.addEventListener('mouseenter',pause);
-box.addEventListener('mouseleave',()=>resume(1500));
-box.addEventListener('touchstart',pause,{passive:true});
-box.addEventListener('touchend',()=>resume(8000),{passive:true});
-box.addEventListener('focusin',pause);
-box.addEventListener('focusout',e=>{if(!box.contains(e.relatedTarget))resume(1500)});
-mark();start();}
+box.addEventListener('mouseenter',stop);box.addEventListener('mouseleave',start);
+box.addEventListener('focusin',stop);box.addEventListener('focusout',e=>{if(!box.contains(e.relatedTarget))start()});
+go(0);start();}}
 </script>
 
 <!-- WP pattern: community paths (4 static links; About now lives under Community) -->
