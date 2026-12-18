@@ -1,14 +1,23 @@
-/* Banner background: conference host cities drifting and bouncing, with names fading in now and then.
-   <canvas class="net" data-set="all|ecscw|ct" [data-calm]> chooses which conferences to show:
-   home page = all (ECSCW and C&T), ECSCW page = ecscw, C&T page = ct. data-calm = slower, fewer names. */
+/* Home-page banner: conference host cities drifting and bouncing, with names fading in now and then.
+   Shows at most 30 venues: the 10 most recent of each conference. If a conference has fewer than 10,
+   the free places go to the next most recent venues of the others.
+   (data-set="ecscw|ct|infrahealth" on the canvas limits it to one conference; data-calm makes it slower.) */
 {const cv=document.querySelector('canvas.net'),hero=cv&&cv.parentElement;if(cv){const cx=cv.getContext('2d');
 const calm=cv.hasAttribute('data-calm'),SPD=calm?.55:1,SET=cv.dataset.set||'all';
-// Venues as listed on ecscw.html and ct.html. To add a conference, add one line here.
+// Venues as listed on ecscw.html, ct.html and infrahealth.html. To add a conference, add one line here.
+// The newest venue of a conference pulses only while it is this year or later.
 const SERIES={
   ecscw:{name:'ECSCW',dot:[253,204,0],venues:[[1989,"London"],[1991,"Amsterdam"],[1993,"Milan"],[1995,"Stockholm"],[1997,"Lancaster"],[1999,"Copenhagen"],[2001,"Bonn"],[2003,"Helsinki"],[2005,"Paris"],[2007,"Limerick"],[2009,"Vienna"],[2011,"Aarhus"],[2013,"Cyprus"],[2015,"Oslo"],[2017,"Sheffield"],[2018,"Nancy"],[2019,"Salzburg"],[2020,"Siegen"],[2021,"Zürich"],[2022,"Coimbra"],[2023,"Trondheim"],[2024,"Rimini"],[2025,"Newcastle"],[2026,"Munich"],[2027,"Limassol"]]},
-  ct:{name:'C&T',dot:[95,211,172],venues:[[2003,"Amsterdam"],[2005,"Milan"],[2007,"Michigan"],[2009,"Pennsylvania"],[2011,"Brisbane"],[2013,"Munich"],[2015,"Limerick"],[2017,"Troyes"],[2019,"Vienna"],[2021,"Seattle"],[2023,"Lahti"],[2025,"Siegen"],[2027,"Delft"]]}};
-const C=[];for(const k of (SET==='all'?['ecscw','ct']:[SET])){const s=SERIES[k];if(!s)continue;const top=Math.max(...s.venues.map(v=>v[0]));
-  s.venues.forEach(([yr,city])=>C.push({s,yr,city,last:yr===top}))}
+  ct:{name:'C&T',dot:[95,211,172],venues:[[2003,"Amsterdam"],[2005,"Milan"],[2007,"Michigan"],[2009,"Pennsylvania"],[2011,"Brisbane"],[2013,"Munich"],[2015,"Limerick"],[2017,"Troyes"],[2019,"Vienna"],[2021,"Seattle"],[2023,"Lahti"],[2025,"Siegen"],[2027,"Delft"]]},
+  infrahealth:{name:'infraHEALTH',dot:[245,158,139],venues:[[2007,"Copenhagen"],[2009,"Copenhagen"],[2011,"Copenhagen"],[2013,"Tromsø"],[2015,"Trento"],[2017,"Aarhus"],[2019,"Vienna"],[2021,"Kristiansand"],[2023,"Siegen"],[2025,"Troyes"]]}};
+const MAX=30,EACH=10,NOW=new Date().getFullYear(),C=[];
+{const keys=(SET==='all'?Object.keys(SERIES):[SET]).filter(k=>SERIES[k]);
+  const pools=keys.map(k=>{const s=SERIES[k],top=Math.max(...s.venues.map(v=>v[0]));
+    return [...s.venues].sort((a,b)=>b[0]-a[0]).map(([yr,city])=>({s,yr,city,last:yr===top&&yr>=NOW}))});
+  pools.forEach(p=>C.push(...p.splice(0,EACH)));                       // the 10 most recent of each
+  const rest=pools.flat().sort((a,b)=>b.yr-a.yr);                    // free places: next most recent of the others
+  while(C.length<MAX&&rest.length)C.push(rest.shift());
+  C.splice(MAX)}
 const TAU=Math.PI*2,LINK=calm?150:(C.length>30?165:180),MAXL=calm?2:4,SHOW=calm?3.6:3.2,FADE=.6;
 const F1='800 12px Manrope,system-ui,sans-serif',F2='600 13px Manrope,system-ui,sans-serif';
 const rand=Math.random,rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
