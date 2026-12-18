@@ -141,8 +141,11 @@ def build(path):
             crumbs += f' <span>/</span> <a href="{h}">{l}</a>'
         lead = f'<p>{m["lead"]}</p>' if m.get("lead") else ""
         extra = m.get("herohtml", "")
-        net = m.get("herofx") == "net"
-        fx = '<canvas class="net" data-calm aria-hidden="true"></canvas>' if net else ""
+        # herofx: net-ecscw / net-ct  ->  calm host-city animation for that conference series
+        fxv = m.get("herofx", "")
+        net = fxv.startswith("net")
+        fxset = fxv.split("-", 1)[1] if "-" in fxv else "all"
+        fx = f'<canvas class="net" data-set="{fxset}" data-calm aria-hidden="true"></canvas>' if net else ""
         pills = "" if net else '<div class="pills" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>'
         out += f"""<section class="band phero">{fx}<div class="wrap">
   <div class="crumbs">{crumbs}</div>

@@ -1,15 +1,24 @@
-/* Banner background: ECSCW host cities since 1989 drifting and bouncing, with names fading in now and then.
-   Used on the home page and, calmer (canvas data-calm), on the ECSCW page. */
+/* Banner background: conference host cities drifting and bouncing, with names fading in now and then.
+   <canvas class="net" data-set="all|ecscw|ct" [data-calm]> chooses which conferences to show:
+   home page = all (ECSCW and C&T), ECSCW page = ecscw, C&T page = ct. data-calm = slower, fewer names. */
 {const cv=document.querySelector('canvas.net'),hero=cv&&cv.parentElement;if(cv){const cx=cv.getContext('2d');
-const calm=cv.hasAttribute('data-calm'),SPD=calm?.55:1;
-const C=[[1989,"London"],[1991,"Amsterdam"],[1993,"Milan"],[1995,"Stockholm"],[1997,"Lancaster"],[1999,"Copenhagen"],[2001,"Bonn"],[2003,"Helsinki"],[2005,"Paris"],[2007,"Limerick"],[2009,"Vienna"],[2011,"Aarhus"],[2013,"Paphos"],[2015,"Oslo"],[2017,"Sheffield"],[2018,"Nancy"],[2019,"Salzburg"],[2020,"Siegen"],[2021,"Zürich"],[2022,"Coimbra"],[2023,"Trondheim"],[2024,"Rimini"],[2025,"Newcastle"],[2026,"Munich"],[2027,"Limassol"]];
-const TAU=Math.PI*2,LINK=calm?150:180,MAXL=calm?2:4,SHOW=calm?3.6:3.2,FADE=.6;
-const rand=Math.random;
+const calm=cv.hasAttribute('data-calm'),SPD=calm?.55:1,SET=cv.dataset.set||'all';
+// Venues as listed on ecscw.html and ct.html. To add a conference, add one line here.
+const SERIES={
+  ecscw:{name:'ECSCW',dot:[253,204,0],venues:[[1989,"London"],[1991,"Amsterdam"],[1993,"Milan"],[1995,"Stockholm"],[1997,"Lancaster"],[1999,"Copenhagen"],[2001,"Bonn"],[2003,"Helsinki"],[2005,"Paris"],[2007,"Limerick"],[2009,"Vienna"],[2011,"Aarhus"],[2013,"Cyprus"],[2015,"Oslo"],[2017,"Sheffield"],[2018,"Nancy"],[2019,"Salzburg"],[2020,"Siegen"],[2021,"Zürich"],[2022,"Coimbra"],[2023,"Trondheim"],[2024,"Rimini"],[2025,"Newcastle"],[2026,"Munich"],[2027,"Limassol"]]},
+  ct:{name:'C&T',dot:[95,211,172],venues:[[2003,"Amsterdam"],[2005,"Milan"],[2007,"Michigan"],[2009,"Pennsylvania"],[2011,"Brisbane"],[2013,"Munich"],[2015,"Limerick"],[2017,"Troyes"],[2019,"Vienna"],[2021,"Seattle"],[2023,"Lahti"],[2025,"Siegen"],[2027,"Delft"]]}};
+const C=[];for(const k of (SET==='all'?['ecscw','ct']:[SET])){const s=SERIES[k];if(!s)continue;const top=Math.max(...s.venues.map(v=>v[0]));
+  s.venues.forEach(([yr,city])=>C.push({s,yr,city,last:yr===top}))}
+const TAU=Math.PI*2,LINK=calm?150:(C.length>30?165:180),MAXL=calm?2:4,SHOW=calm?3.6:3.2,FADE=.6;
+const F1='800 12px Manrope,system-ui,sans-serif',F2='600 13px Manrope,system-ui,sans-serif';
+const rand=Math.random,rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
 let W=0,H=0,dpr=1,boxes=[],P=[],L=[],nextL=.4,clock=0;
 function size(){const r=hero.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;
   boxes=[...hero.querySelectorAll('h1,p,.acts,.feed,.crumbs')].map(e=>{const b=e.getBoundingClientRect();return{x:b.left-r.left-8,y:b.top-r.top-8,w:b.width+16,h:b.height+16}})}
 function init(){P=C.map(c=>{const a=rand()*TAU,v=(14+rand()*26)*SPD;return{c,x:12+rand()*(W-24),y:12+rand()*(H-24),vx:Math.cos(a)*v,vy:Math.sin(a)*v}})}
-const LW=i=>{cx.font='800 12px Manrope,system-ui,sans-serif';const a=cx.measureText(C[i][0]+' ').width;cx.font='600 13px Manrope,system-ui,sans-serif';return a+cx.measureText(C[i][1]).width};
+// label: "ECSCW – Limassol 2027"; the series name in its own colour
+const parts=c=>[c.s.name,` – ${c.city} ${c.yr}`];
+const LW=i=>{const[a,b]=parts(C[i]);cx.font=F1;const w=cx.measureText(a).width;cx.font=F2;return w+cx.measureText(b).width};
 const clear=(x0,y,w)=>x0>6&&x0+w<W-6&&y>12&&y<H-10&&!boxes.some(b=>x0<b.x+b.w&&x0+w>b.x&&y+9>b.y&&y-9<b.y+b.h);
 const side=i=>{const p=P[i],w=LW(i);return clear(p.x+10,p.y,w)?1:clear(p.x-10-w,p.y,w)?-1:0};
 function step(dt){clock+=dt;
@@ -24,13 +33,14 @@ function step(dt){clock+=dt;
 function draw(){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
   for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const d=Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y);
     if(d<LINK){cx.strokeStyle=`rgba(60,150,170,${.5*(1-d/LINK)})`;cx.lineWidth=1.1;cx.beginPath();cx.moveTo(P[i].x,P[i].y);cx.lineTo(P[j].x,P[j].y);cx.stroke()}}
-  P.forEach((p,i)=>{const last=i===P.length-1;if(last){const g=.5+.5*Math.sin(TAU*clock/3);cx.fillStyle=`rgba(253,204,0,${.12+.12*g})`;cx.beginPath();cx.arc(p.x,p.y,14+6*g,0,TAU);cx.fill()}
-    cx.fillStyle=last?'#fdcc00':'rgba(253,204,0,.7)';cx.beginPath();cx.arc(p.x,p.y,last?6:3.6,0,TAU);cx.fill()});
+  for(const p of P){const c=p.c,col=c.s.dot;
+    if(c.last){const g=.5+.5*Math.sin(TAU*clock/3);cx.fillStyle=rgba(col,.12+.12*g);cx.beginPath();cx.arc(p.x,p.y,14+6*g,0,TAU);cx.fill()}
+    cx.fillStyle=rgba(col,c.last?1:.7);cx.beginPath();cx.arc(p.x,p.y,c.last?6:3.6,0,TAU);cx.fill()}
   cx.textBaseline='middle';
-  for(const l of L){const p=P[l.i],c=C[l.i],sd2=side(l.i)||1,w=LW(l.i);
+  for(const l of L){const p=P[l.i],c=C[l.i],sd=side(l.i)||1,w=LW(l.i),[a,b]=parts(c);
     cx.globalAlpha=l.vis*Math.min(1,l.age/FADE,(SHOW-l.age)/FADE);
-    const x0=sd2>0?p.x+10:p.x-10-w;cx.font='800 12px Manrope,system-ui,sans-serif';cx.fillStyle='#fdcc00';cx.fillText(c[0],x0,p.y);
-    const wy=cx.measureText(c[0]+' ').width;cx.font='600 13px Manrope,system-ui,sans-serif';cx.fillStyle='#e3f0f2';cx.fillText(c[1],x0+wy,p.y);cx.globalAlpha=1}}
+    const x0=sd>0?p.x+10:p.x-10-w;cx.font=F1;cx.fillStyle=rgba(c.s.dot,1);cx.fillText(a,x0,p.y);
+    const wa=cx.measureText(a).width;cx.font=F2;cx.fillStyle='#e3f0f2';cx.fillText(b,x0+wa,p.y);cx.globalAlpha=1}}
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.fonts.ready.then(()=>{size();init();
   addEventListener('resize',()=>{const oW=W,oH=H;size();P.forEach(p=>{p.x*=W/oW;p.y*=H/oH});if(still)draw()});
