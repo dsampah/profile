@@ -141,12 +141,17 @@ def build(path):
             crumbs += f' <span>/</span> <a href="{h}">{l}</a>'
         lead = f'<p>{m["lead"]}</p>' if m.get("lead") else ""
         extra = m.get("herohtml", "")
-        out += f"""<section class="band phero"><div class="wrap">
+        net = m.get("herofx") == "net"
+        fx = '<canvas class="net" data-calm aria-hidden="true"></canvas>' if net else ""
+        pills = "" if net else '<div class="pills" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>'
+        out += f"""<section class="band phero">{fx}<div class="wrap">
   <div class="crumbs">{crumbs}</div>
   <h1>{title}</h1>
   {lead}{extra}
-</div><div class="pills" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></section>
+</div>{pills}</section>
 """
+        if net:
+            out += '<script src="assets/hero-net.js" defer></script>\n'
         body, _, after = body.partition("<!--after-->")
         sub = SUB.get(section)
         if sub and m.get("layout") != "full":
