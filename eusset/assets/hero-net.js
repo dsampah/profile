@@ -1,3 +1,4 @@
+const STD=()=>document.documentElement.classList.contains('std');
 /* Home-page banner: conference host cities drifting and bouncing, with names fading in now and then.
    Shows at most 30 venues: the 10 most recent of each conference. If a conference has fewer than 10,
    the free places go to the next most recent venues of the others.
@@ -41,7 +42,7 @@ function step(dt){clock+=dt;
   L=L.filter(l=>l.age<SHOW)}
 function draw(){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
   for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const d=Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y);
-    if(d<LINK){cx.strokeStyle=`rgba(60,150,170,${.5*(1-d/LINK)})`;cx.lineWidth=1.1;cx.beginPath();cx.moveTo(P[i].x,P[i].y);cx.lineTo(P[j].x,P[j].y);cx.stroke()}}
+    if(d<LINK){cx.strokeStyle=`rgba(${STD()?'60,150,170':'170,170,170'},${.5*(1-d/LINK)})`;cx.lineWidth=1.1;cx.beginPath();cx.moveTo(P[i].x,P[i].y);cx.lineTo(P[j].x,P[j].y);cx.stroke()}}
   for(const p of P){const c=p.c,col=c.s.dot;
     if(c.last){const g=.5+.5*Math.sin(TAU*clock/3);cx.fillStyle=rgba(col,.12+.12*g);cx.beginPath();cx.arc(p.x,p.y,14+6*g,0,TAU);cx.fill()}
     cx.fillStyle=rgba(col,c.last?1:.7);cx.beginPath();cx.arc(p.x,p.y,c.last?6:3.6,0,TAU);cx.fill()}
@@ -49,7 +50,7 @@ function draw(){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
   for(const l of L){const p=P[l.i],c=C[l.i],sd=side(l.i)||1,w=LW(l.i),[a,b]=parts(c);
     cx.globalAlpha=l.vis*Math.min(1,l.age/FADE,(SHOW-l.age)/FADE);
     const x0=sd>0?p.x+10:p.x-10-w;cx.font=F1;cx.fillStyle=rgba(c.s.dot,1);cx.fillText(a,x0,p.y);
-    const wa=cx.measureText(a).width;cx.font=F2;cx.fillStyle='#e3f0f2';cx.fillText(b,x0+wa,p.y);cx.globalAlpha=1}}
+    const wa=cx.measureText(a).width;cx.font=F2;cx.fillStyle=STD()?'#e3f0f2':'#e6e6e6';cx.fillText(b,x0+wa,p.y);cx.globalAlpha=1}}
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.fonts.ready.then(()=>{size();init();
   addEventListener('resize',()=>{const oW=W,oH=H;size();P.forEach(p=>{p.x*=W/oW;p.y*=H/oH});if(still)draw()});

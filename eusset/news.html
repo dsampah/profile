@@ -8,11 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
+<script>try{if(localStorage.getItem("eusset-theme")==="std")document.documentElement.classList.add("std")}catch(e){}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <!-- WP: utility menu -->
-<div class="top"><a href="https://hub.eusset.eu" target="_blank" rel="noopener">EUSSET Hub</a><a href="https://www.eusset.eu/my-account/" target="_blank" rel="noopener">My account</a><a class="join" href="membership.html">Join</a></div>
+<div class="top"><a href="https://hub.eusset.eu" target="_blank" rel="noopener">EUSSET Hub</a><a href="https://www.eusset.eu/my-account/" target="_blank" rel="noopener">My account</a><a class="join" href="membership.html">Join</a><label class="theme-sw" title="Colour scheme"><span>Teal</span><input type="checkbox" role="switch" aria-label="Colour scheme: on = graphite, off = teal"><i></i><span>Graphite</span></label></div>
 <!-- WP: header template part -->
 <header><div class="wrap">
   <a class="logo" href="index.html"><img src="assets/eusset-logo.png" alt="EUSSET – European Society for Socially Embedded Technologies"></a>
@@ -78,5 +79,6 @@ for(const i of items)i.hidden=!(f==='all'||i.dataset.cat.split(' ').includes(f))
   <div><h3>Community</h3><a href="https://hub.eusset.eu" target="_blank" rel="noopener">EUSSET Hub</a><a href="about.html">About EUSSET</a><a href="steering-committee.html">Steering committee</a><a href="membership.html">Membership</a><a href="awards.html">Awards</a><a href="news.html">News</a></div>
   <div><h3>Stay in touch</h3><a href="mailto:coreteam@eusset.eu">coreteam@eusset.eu</a><a href="mailing-list.html">Mailing list</a><a href="https://www.linkedin.com/company/eusset" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.facebook.com/groups/eusset" target="_blank" rel="noopener">Facebook group</a><a href="contact.html">Contact</a></div>
 </div><div class="wrap fine"><a href="privacy.html" style="display:inline">Privacy</a> · <a href="imprint.html" style="display:inline">Imprint</a></div></footer>
+<script>(function(){var h=document.documentElement,s=document.querySelector(".theme-sw input");if(!s)return;s.checked=!h.classList.contains("std");s.addEventListener("change",function(){h.classList.toggle("std",!s.checked);try{localStorage.setItem("eusset-theme",s.checked?"f":"std")}catch(e){}})})();</script>
 </body>
 </html>
